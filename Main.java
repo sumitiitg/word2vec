@@ -8,9 +8,17 @@ public class Main {
 
     static float mult(int[][] mat1, float[][] mat2, int row, int col)
     {
-
-        return 0;
+        float ret = 0;
+        for (int mat1Col = 0; mat1Col < mat1[0].length ; mat1Col++)
+        {
+            for (int mat2Row = 0; mat2Row < mat2.length; mat2Row++)
+            {
+                ret += mat1[row][mat1Col] * mat2[mat2Row][col];
+            }
+        }
+        return ret;
     }
+
     static float[][] matMult(int[][] mat1, float[][] mat2) throws MatMulException
     {
         if (mat1[0].length != mat2.length)
