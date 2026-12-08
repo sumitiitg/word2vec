@@ -2,110 +2,122 @@ import java.util.Random;
 
 public class Main {
 
-    public static final int EMBED_DIM = 2;
+    public static final int EMBED_DIM = 50;
     public static final float LR = (float) 0.1;
-    static float mult(float[][] mat1, float[][] mat2, int row, int col)
-    {
-        float ret = 0;
-        for (int mat1Col = 0; mat1Col < mat1[0].length ; mat1Col++)
-        {
-            ret += mat1[row][mat1Col] * mat2[mat1Col][col];
-        }
-        return ret;
-    }
+    public static final int CONTEXT_SIZE = 3;
+//    static float mult(float[][] mat1, float[][] mat2, int row, int col)
+//    {
+//        float ret = 0;
+//        for (int mat1Col = 0; mat1Col < mat1[0].length ; mat1Col++)
+//        {
+//            ret += mat1[row][mat1Col] * mat2[mat1Col][col];
+//        }
+//        return ret;
+//    }
+//
+//    static float[][] matAdd(float[][] mat1, float[][] mat2)
+//    {
+//        float[][] ret = new float[mat1.length][mat1[0].length];
+//        for (int i = 0 ; i < mat1.length ; i++)
+//        {
+//            for (int j = 0 ; j < mat2.length ; j++)
+//                ret[i][j] = mat1[i][j] + mat2[i][j];
+//        }
+//        return ret;
+//    }
+//
+//    static float[][] matSubtract(float[][] mat1, float[][] mat2)
+//    {
+//        float[][] negMat2= matScale(mat2, (float)-1);
+//        float[][] ret = matAdd(mat1, negMat2);
+//        return ret;
+//    }
+//    static float[][] matScale(float[][] mat, float scaleBy)
+//    {
+//        float[][] ret = new float[mat.length][mat[0].length];
+//        for (int i = 0 ; i < mat.length ; i++)
+//        {
+//            for (int j = 0 ; j < mat[0].length ; j++)
+//            {
+//                ret[i][j] = mat[i][j] * scaleBy;
+//            }
+//        }
+//        return ret;
+//    }
+//    static float[][] matMult(float[][] mat1, float[][] mat2) throws MatrixOpException
+//    {
+//        if (mat1[0].length != mat2.length)
+//            throw new MatrixOpException();
+//        float[][] ret = new float[mat1.length][mat2[0].length];
+//        for (int i = 0 ; i < mat1.length ; i++)
+//        {
+//            for (int j = 0 ; j < mat2[0].length ; j++)
+//            {
+//              ret[i][j] = mult(mat1, mat2, i, j);
+//            }
+//        }
+//        return ret;
+//    }
+//
+//    static void matCopy(float[][] dest, float[][] src)
+//    {
+//        for (int i = 0 ; i < src.length ; i++)
+//        {
+//            for (int j = 0 ; j < src[0].length ; j++)
+//                dest[i][j] = src[i][j];
+//        }
+//    }
 
-    static float[][] matAdd(float[][] mat1, float[][] mat2)
+    static void train(Matrix x, double[] y, Matrix w_in, Matrix w_out) throws MatrixOpException
     {
-        float[][] ret = new float[mat1.length][mat1[0].length];
-        for (int i = 0 ; i < mat1.length ; i++)
-        {
-            for (int j = 0 ; j < mat2.length ; j++)
-                ret[i][j] = mat1[i][j] + mat2[i][j];
-        }
-        return ret;
-    }
+        int wordIdx = -1;
+        //float[][] h = matMult(x, w_in);
+        Matrix h = x.multiply(w_in);
 
-    static float[][] matSubtract(float[][] mat1, float[][] mat2)
-    {
-        float[][] negMat2= matScale(mat2, (float)-1);
-        float[][] ret = matAdd(mat1, negMat2);
-        return ret;
-    }
-    static float[][] matScale(float[][] mat, float scaleBy)
-    {
-        float[][] ret = new float[mat.length][mat[0].length];
-        for (int i = 0 ; i < mat.length ; i++)
-        {
-            for (int j = 0 ; j < mat[0].length ; j++)
-            {
-                ret[i][j] = mat[i][j] * scaleBy;
-            }
-        }
-        return ret;
-    }
-    static float[][] matMult(float[][] mat1, float[][] mat2) throws MatrixOpException
-    {
-        if (mat1[0].length != mat2.length)
-            throw new MatrixOpException();
-        float[][] ret = new float[mat1.length][mat2[0].length];
-        for (int i = 0 ; i < mat1.length ; i++)
-        {
-            for (int j = 0 ; j < mat2[0].length ; j++)
-            {
-              ret[i][j] = mult(mat1, mat2, i, j);
-            }
-        }
-        return ret;
-    }
+        //float[][] z = matMult(h, w_out);
+        Matrix z = h.multiply(w_out);
 
-    static void matCopy(float[][] dest, float[][] src)
-    {
-        for (int i = 0 ; i < src.length ; i++)
-        {
-            for (int j = 0 ; j < src[0].length ; j++)
-                dest[i][j] = src[i][j];
-        }
-    }
-
-    static void train(float[][] x, float[] y, float[][] w_in, float[][] w_out) throws MatrixOpException
-    {
-        float[][] h = matMult(x, w_in);
-
-        float[][] z = matMult(h, w_out);
-
-        float[] probs = new float[y.length];
-        float sumProbs = 0;
-        float[][] softMax = new float[1][y.length];
+        double[] probs = new double[y.length];
+        double sumProbs = 0;
+       // double[][] softMax = new float[1][y.length];
 
         for (int i = 0 ; i < y.length ; i++)
         {
-            float tmp = (float)Math.exp(z[0][i]);
+           // double tmp = Math.exp(z[0][i]);
+            double tmp = Math.exp(z.get(0, i));
             sumProbs += tmp;
         }
 
         for (int i = 0 ; i < y.length; i++)
         {
-            probs[i] = (float)Math.exp(z[0][i]) / sumProbs;
+            //probs[i] = Math.exp(z[0][i]) / sumProbs;
+            probs[i] = Math.exp(z.get(0, i)) / sumProbs;
         }
 
-        //for (int i = 0 ; i < vocab.length ; i++)
+        //for (int i = 0 ; i < vocabLen ; i++)
         //{
         //  softMax[0][i] = probs[i] / sumProbs;
         //}
 
-        float loss = (float)-Math.log(probs[0]);
+        for (int i = 0 ; i < y.length; i++)
+            if (y[i] == 1) {
+                wordIdx = i;
+                break;
+            }
+        double loss = -Math.log(probs[wordIdx]);
 
         /* Next we take the derivatives of the loss w.r.t each z */
-        float[][] dldz = new float[1][y.length];
+        Matrix dldz = new Matrix(new double[1][y.length]);
         for (int i = 0 ; i < y.length; i++)
         {
             if (y[i] == 1)
-                dldz[0][i] = probs[i] - 1;
+                dldz.set(0, i,probs[i] - 1);
             else
-                dldz[0][i] = probs[i];
+                dldz.set(0, i, probs[i]);
         }
 
-        float[][] dldw_out = new float[EMBED_DIM][y.length];
+        //float[][] dldw_out = new float[EMBED_DIM][y.length];
+        Matrix dldw_out = new Matrix(new double[EMBED_DIM][y.length] );
 
         // Since z is itself a function of the w_out matrix, we need the derivative matrix wrt w_out
         //The idea is that the w_out will be adjusted to decrease the loss
@@ -115,7 +127,7 @@ public class Main {
         {
             for (int j = 0 ; j < y.length ; j++)
             {
-                dldw_out[i][j] = h[0][i] * (probs[j] - y[j]);
+                dldw_out.set(i, j, h.get(0, i) * (probs[j] - y[j]));
             }
         }
 
@@ -136,15 +148,15 @@ public class Main {
         // their derivative will be 0.
         // for instance dz[0][0]/dh[0,0] = w_out[0][0] and so on
 
-        float[][] dldh = new float[1][EMBED_DIM];
+        Matrix dldh = new Matrix (new double[1][EMBED_DIM]);
         for (int i = 0 ; i < EMBED_DIM ; i++)
         {
-            float s = 0;
+            double s = 0;
             for (int j = 0 ; j < y.length ; j++)
             {
-                s = s + dldz[0][j] * w_out[i][j];
+                s = s + dldz.get(0,j) * w_out.get(i, j);
             }
-            dldh[0][i] = s;
+            dldh.set(0, i, s);
         }
 
 
@@ -154,93 +166,94 @@ public class Main {
         // For the others, there is no contribution of w_in to
         // h and therefore no contribution to loss
 
-        float[][] dldw_in = new float[y.length][EMBED_DIM];
+        Matrix dldw_in = new Matrix(new double[y.length][EMBED_DIM]);
 
         for (int i = 0 ; i < y.length ; i++) {
             for (int j = 0; j < EMBED_DIM; j++) {
-                if (x[0][i] == 1)
-                    dldw_in[i][j] = dldh[0][j];
+                if (x.get(0, 1) == 1)
+                    dldw_in.set(i, j, dldh.get(0, j));
             }
         }
 
-        float[][] dldw_outScaled = matScale(dldw_out, LR);
-        float[][] w_out_tmp = matSubtract(w_out, dldw_outScaled);
+        Matrix dldw_outScaled = dldw_out.scale(LR);
+        Matrix w_out_tmp = w_out.add(dldw_outScaled.scale(-1));
 
-        float[][] dldw_inScaled = matScale(dldw_in, LR);
-        float[][] w_in_tmp = matSubtract(w_in, dldw_inScaled);
+        Matrix dldw_inScaled = dldw_in.scale(LR);
+        Matrix w_in_tmp = w_in.add(dldw_inScaled.scale(-1));
 
-        matCopy(w_out, w_out_tmp);
-        matCopy(w_in, w_in_tmp);
+        w_out.copySelf(w_out_tmp);
+        //matCopy(w_out, w_out_tmp);
 
+        w_in.copySelf(w_in_tmp);
+        //matCopy(w_in, w_in_tmp);
     }
+
     public static void main(String args[]) throws MatrixOpException
     {
        // String sentence = "There was a lion in the jungle";
-        String sentence = "dog drinks milk";
-        String[] vocab = sentence.split(" ");
-        float[][] w_in = new float[vocab.length][EMBED_DIM];
-        float[][] w_out = new float[EMBED_DIM][vocab.length];
-        float[][] x  = new float[1][vocab.length];
-        float[] y = new float[vocab.length];
+        //String sentence = "dog drinks milk";
+        //String[] vocab = sentence.split(" ");
+        Tokenizer t = new Tokenizer();
+        t.tokenize("C:\\Users\\sumit\\OneDrive\\Documents\\story.txt");
+        PairGenerator pg = new PairGenerator(t, CONTEXT_SIZE);
+        int vocabLen = t.getVocabLength();
+        double[][] w_in_arr = new double[vocabLen][EMBED_DIM];
+        double[][] w_out_arr = new double[EMBED_DIM][vocabLen];
+        double[][] x_arr  = new double[1][vocabLen];
+        double[] y = new double[vocabLen];
 
         Random r = new Random();
         // We will test out with the example we have in chatgpt
         // then open up for the other cases
-        w_in[0][0] = (float)0.2;
-        w_in[0][1] = (float)0.1;
-        w_in[1][0] = (float)0.4;
-        w_in[1][1] = (float)-0.2;
-        w_in[2][0] = (float)-0.3;
-        w_in[2][1] = (float)0.5;
+//        w_in_arr[0][0] = 0.2;
+//        w_in_arr[0][1] = 0.1;
+//        w_in_arr[1][0] = 0.4;
+//        w_in_arr[1][1] = -0.2;
+//        w_in_arr[2][0] = -0.3;
+//        w_in_arr[2][1] = 0.5;
 
-//        for (int i = 0 ; i < vocab.length ; i++)
-//        {
-//            w_in[i][0] = r.nextFloat();
-//            w_in[i][1] = r.nextFloat();
-//            w_out[0][i] = r.nextFloat();
-//            w_out[1][i] = r.nextFloat();
-//        }
-
-        w_out[0][0] = (float) 0.3;
-        w_out[0][1] = (float) -0.1;
-        w_out[0][2] = (float) 0.2;
-
-        w_out[1][0] = (float) 0.1;
-        w_out[1][1] = (float) 0.4;
-        w_out[1][2] = (float) -0.2;
-
-
-        for (int first = 0 ; first < vocab.length - 1; first++)
-        {
-            for (int second = first + 1; second < vocab.length ; second++)
-            {
-                x[0][first] = 1;
-                y[second] = 1;
-                train(x, y, w_in, w_out);
-                x[0][first] = 0;
-                x[0][second] = 1;
-
-                y[second] = 0;
-                y[first] = 1;
-                train(x, y, w_in, w_out);
+        for (int i = 0 ; i < vocabLen ; i++) {
+            for (int j = 0; j < EMBED_DIM; j++) {
+                w_in_arr[i][j] = r.nextFloat();
+                //w_in_arr[i][1] = r.nextFloat();
+                w_out_arr[j][i] = r.nextFloat();
+                //w_out_arr[1][i] = r.nextFloat();
             }
         }
 
-        //x[0][1] = 1;
-        //y[0] = 1;
+        Matrix w_in = new Matrix (w_in_arr);
+        Matrix w_out = new Matrix(w_out_arr);
+        Matrix x = new Matrix(x_arr);
+
+        int[] pair = null;
+        while ((pair = pg.getNextPair()) != null) {
+            x.set(0, pair[0], 1);
+            //x[0][first] = 1;
+            y[pair[1]] = 1;
+            train(x, y, w_in, w_out);
+            x.set(0, pair[0], 0);
+            // x[0][first] = 0;
+            x.set(0, pair[1], 1);
+            //x[0][second] = 1;
+
+            y[pair[1]] = 0;
+            y[pair[0]] = 1;
+            train(x, y, w_in, w_out);
+            y[pair[0]] = 0;
+        }
         /* Let us do one round of learning for the words "There was" */
         try {
             //float[][] tmp =  {{0.1f, 0.2f}, {0.3f, 0.4f}};
 
 //            System.out.println("Array was");
-//            for (int i = 0 ; i < vocab.length ; i++)
+//            for (int i = 0 ; i < vocabLen ; i++)
 //            {
 //                System.out.println(w_in[i][0]);
 //                System.out.println(w_in[i][1]);
 //            }
 //
 //            System.out.println("Mult result");
-//            for (int i = 0 ; i < vocab.length ; i++)
+//            for (int i = 0 ; i < vocabLen ; i++)
 //            {
 //                System.out.println(h[i][0]);
 //                System.out.println(h[i][1]);
@@ -259,5 +272,6 @@ public class Main {
 //        }
 
     }
+
 }
 

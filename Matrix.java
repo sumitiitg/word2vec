@@ -79,6 +79,24 @@ public class Matrix {
         return new Matrix(ret);
     }
 
+    public void set(int row, int col, double val)
+    {
+        data[row][col] = val;
+    }
+
+    public double get (int row, int col)
+    {
+        return data[row][col];
+    }
+
+    public void copySelf(Matrix other)
+    {
+        for (int i = 0 ; i < data.length; i++)
+        {
+            System.arraycopy(other.getData()[i], 0, data[i], 0, data[i].length);
+        }
+    }
+
     @Override
     public String toString()
     {
