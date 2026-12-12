@@ -34,12 +34,17 @@ public class Matrix {
         return ret;
     }
 
-    public Matrix multiply(Matrix other) throws MatrixOpException
+    public Matrix multiply (Matrix other, Matrix result) throws MatrixOpException
     {
         double[][] otherData = other.getData();
         if (data[0].length != otherData.length)
             throw new MatrixOpException();
-        double[][] ret = new double[data.length][otherData[0].length];
+
+        double[][] ret;
+        if (result == null)
+            ret = new double[data.length][otherData[0].length];
+        else
+            ret = result.getData();
         for (int i = 0 ; i < data.length ; i++)
         {
             for (int j = 0 ; j < otherData[0].length ; j++)
@@ -47,37 +52,73 @@ public class Matrix {
                 ret[i][j] = mult(data, otherData, i, j);
             }
         }
-
-        return new Matrix(ret);
+        if (result == null)
+            return new Matrix(ret);
+        else
+        {
+            result.setData(ret);
+            return result;
+        }
+    }
+    public Matrix multiply(Matrix other) throws MatrixOpException
+    {
+        return multiply(other, null);
     }
 
-    public Matrix add(Matrix other) throws MatrixOpException
+    public Matrix add(Matrix other, Matrix result) throws MatrixOpException
     {
         if (this.data.length != other.getData().length)
             throw new MatrixOpException();
         if (this.data[0].length != other.getData()[0].length)
             throw new MatrixOpException();
 
+        double[][] ret;
         double[][] otherData = other.getData();
-        double[][] ret= new double[data.length][data[0].length];
+
+        if (result == null)
+            ret = new double[data.length][data[0].length];
+        else
+            ret = result.getData();
+
         for (int i = 0 ; i < data.length ; i++)
         {
             for (int j = 0 ; j < data[0].length ; j++)
                 ret[i][j] = data[i][j] + otherData[i][j];
         }
+        if (result != null) {
+            result.setData(ret);
+            return result;
+        }
         return new Matrix(ret);
     }
-
-    public Matrix scale(double scaleBy)
+    public Matrix add(Matrix other) throws MatrixOpException
     {
-        double[][] ret = new double[data.length][data[0].length];
+        return add(other, null);
+    }
+
+    public Matrix scale (double scaleBy, Matrix result)
+    {
+        double[][] ret;
+        if (result == null)
+            ret = new double[data.length][data[0].length];
+        else
+            ret = result.getData();
+
         for (int i = 0 ; i < data.length ; i++)
         {
             for (int j = 0 ; j < data[0].length ; j++)
                 ret[i][j] = data[i][j] * scaleBy;
         }
-        return new Matrix(ret);
+        if (result == null)
+            return new Matrix(ret);
+        else
+            return result;
     }
+    public Matrix scale(double scaleBy)
+    {
+        return scale(scaleBy, null);
+    }
+
 
     public void set(int row, int col, double val)
     {
@@ -97,6 +138,10 @@ public class Matrix {
         }
     }
 
+    public void setData(double[][] d)
+    {
+        this.data = d;
+    }
     @Override
     public String toString()
     {

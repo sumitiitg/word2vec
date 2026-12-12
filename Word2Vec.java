@@ -1,10 +1,12 @@
 import java.util.Random;
 
-public class Main {
+public class Word2Vec {
 
     public static final int EMBED_DIM = 50;
     public static final float LR = (float) 0.1;
     public static final int CONTEXT_SIZE = 3;
+    private Matrix h, z, dldz, dldw_out, dldh, dldw_in, dldw_outScaled, w_out_tmp;
+    private Matrix dldw_outScaledNeg, dldw_inScaled, dldw_inScaledNeg, w_in_tmp;
 //    static float mult(float[][] mat1, float[][] mat2, int row, int col)
 //    {
 //        float ret = 0;
@@ -68,36 +70,35 @@ public class Main {
 //        }
 //    }
 
-    static void train(Matrix x, double[] y, Matrix w_in, Matrix w_out) throws MatrixOpException
+    void train(Matrix x, double[] y, Matrix w_in, Matrix w_out) throws MatrixOpException
     {
         int wordIdx = -1;
         //float[][] h = matMult(x, w_in);
-        Matrix h = x.multiply(w_in);
+        //if (h == null)
+            h = x.multiply(w_in);
+        //else
+            //x.multiply(w_in, h);
 
-        //float[][] z = matMult(h, w_out);
-        Matrix z = h.multiply(w_out);
+        //if (z == null)
+            z = h.multiply(w_out);
+        //else
+          //  h.multiply(w_out, z);
 
         double[] probs = new double[y.length];
         double sumProbs = 0;
-       // double[][] softMax = new float[1][y.length];
 
         for (int i = 0 ; i < y.length ; i++)
         {
-           // double tmp = Math.exp(z[0][i]);
             double tmp = Math.exp(z.get(0, i));
             sumProbs += tmp;
         }
 
         for (int i = 0 ; i < y.length; i++)
         {
-            //probs[i] = Math.exp(z[0][i]) / sumProbs;
             probs[i] = Math.exp(z.get(0, i)) / sumProbs;
+            if (Double.isNaN((probs[i])))
+                System.out.println("Gone Bad");
         }
-
-        //for (int i = 0 ; i < vocabLen ; i++)
-        //{
-        //  softMax[0][i] = probs[i] / sumProbs;
-        //}
 
         for (int i = 0 ; i < y.length; i++)
             if (y[i] == 1) {
@@ -107,7 +108,9 @@ public class Main {
         double loss = -Math.log(probs[wordIdx]);
 
         /* Next we take the derivatives of the loss w.r.t each z */
-        Matrix dldz = new Matrix(new double[1][y.length]);
+        //if (dldz == null)
+            dldz = new Matrix(new double[1][y.length]);
+
         for (int i = 0 ; i < y.length; i++)
         {
             if (y[i] == 1)
@@ -116,8 +119,8 @@ public class Main {
                 dldz.set(0, i, probs[i]);
         }
 
-        //float[][] dldw_out = new float[EMBED_DIM][y.length];
-        Matrix dldw_out = new Matrix(new double[EMBED_DIM][y.length] );
+        //if (dldw_out == null)
+            dldw_out = new Matrix(new double[EMBED_DIM][y.length] );
 
         // Since z is itself a function of the w_out matrix, we need the derivative matrix wrt w_out
         //The idea is that the w_out will be adjusted to decrease the loss
@@ -148,7 +151,9 @@ public class Main {
         // their derivative will be 0.
         // for instance dz[0][0]/dh[0,0] = w_out[0][0] and so on
 
-        Matrix dldh = new Matrix (new double[1][EMBED_DIM]);
+       // if (dldh == null)
+            dldh = new Matrix (new double[1][EMBED_DIM]);
+
         for (int i = 0 ; i < EMBED_DIM ; i++)
         {
             double s = 0;
@@ -166,7 +171,8 @@ public class Main {
         // For the others, there is no contribution of w_in to
         // h and therefore no contribution to loss
 
-        Matrix dldw_in = new Matrix(new double[y.length][EMBED_DIM]);
+       // if (dldw_in == null)
+            dldw_in = new Matrix(new double[y.length][EMBED_DIM]);
 
         for (int i = 0 ; i < y.length ; i++) {
             for (int j = 0; j < EMBED_DIM; j++) {
@@ -175,11 +181,35 @@ public class Main {
             }
         }
 
-        Matrix dldw_outScaled = dldw_out.scale(LR);
-        Matrix w_out_tmp = w_out.add(dldw_outScaled.scale(-1));
+       //if (dldw_outScaled == null)
+            dldw_outScaled = dldw_out.scale(LR);
+        //else
+          //  dldw_out.scale(LR, dldw_outScaled);
 
-        Matrix dldw_inScaled = dldw_in.scale(LR);
-        Matrix w_in_tmp = w_in.add(dldw_inScaled.scale(-1));
+        //if (dldw_outScaledNeg == null)
+            dldw_outScaledNeg = dldw_outScaled.scale(-1);
+        //else
+          //  dldw_outScaled.scale(-1, dldw_outScaledNeg);
+
+        //if (w_out_tmp == null )
+            w_out_tmp = w_out.add(dldw_outScaledNeg);
+        //else
+          //  w_out.add(dldw_outScaledNeg, w_out_tmp);
+
+       // if (dldw_inScaled == null)
+            dldw_inScaled = dldw_in.scale(LR);
+        //else
+          //  dldw_in.scale(LR, dldw_inScaled);
+
+        //if (dldw_inScaledNeg == null)
+            dldw_inScaledNeg = dldw_inScaled.scale(-1);
+        //else
+          //  dldw_inScaled.scale(-1, dldw_inScaledNeg);
+
+        //if (w_in_tmp == null )
+            w_in_tmp = w_in.add(dldw_inScaledNeg);
+        //else
+          //  w_in.add(dldw_inScaledNeg, w_in_tmp);
 
         w_out.copySelf(w_out_tmp);
         //matCopy(w_out, w_out_tmp);
@@ -188,13 +218,11 @@ public class Main {
         //matCopy(w_in, w_in_tmp);
     }
 
-    public static void main(String args[]) throws MatrixOpException
+
+    public void learn() throws MatrixOpException
     {
-       // String sentence = "There was a lion in the jungle";
-        //String sentence = "dog drinks milk";
-        //String[] vocab = sentence.split(" ");
         Tokenizer t = new Tokenizer();
-        t.tokenize("C:\\Users\\sumit\\OneDrive\\Documents\\story.txt");
+        t.tokenize("C:\\Users\\sumit\\Downloads\\pg408.txt");
         PairGenerator pg = new PairGenerator(t, CONTEXT_SIZE);
         int vocabLen = t.getVocabLength();
         double[][] w_in_arr = new double[vocabLen][EMBED_DIM];
@@ -222,10 +250,13 @@ public class Main {
         }
 
         Matrix w_in = new Matrix (w_in_arr);
+        Matrix w_in_prev = new Matrix( new double[w_in_arr.length][w_in_arr[0].length]);
+
         Matrix w_out = new Matrix(w_out_arr);
         Matrix x = new Matrix(x_arr);
 
         int[] pair = null;
+        int pairNo = 0;
         while ((pair = pg.getNextPair()) != null) {
             x.set(0, pair[0], 1);
             //x[0][first] = 1;
@@ -240,6 +271,7 @@ public class Main {
             y[pair[0]] = 1;
             train(x, y, w_in, w_out);
             y[pair[0]] = 0;
+            x.set(0, pair[1], 0);
         }
         /* Let us do one round of learning for the words "There was" */
         try {
@@ -270,6 +302,15 @@ public class Main {
 //        {
 //            System.out.println(r.nextDouble());
 //        }
+
+    }
+    public static void main(String args[]) throws MatrixOpException
+    {
+        Word2Vec w2v = new Word2Vec();
+        w2v.learn();
+       // String sentence = "There was a lion in the jungle";
+        //String sentence = "dog drinks milk";
+        //String[] vocab = sentence.split(" ");
 
     }
 

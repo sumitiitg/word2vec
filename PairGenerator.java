@@ -24,13 +24,16 @@ public class PairGenerator {
     public int[] getNextPair()
     {
         if (sentence == null) {
-
-            sentence = t.getNextSentence();
-            if (sentence == null)
-                return null;
+            do {
+                sentence = t.getNextSentence();
+                if (sentence == null)
+                    return null;
+            }
+            while (sentence.size() < 2);
+            System.out.println("Training for sentence : " + sentence);
             wordLoc = 0;
-            nextWordLoc = wordLoc + strideSize;
             strideSize = 1;
+            nextWordLoc = wordLoc + strideSize;
             forward = true;
             reverse = false;
         }
@@ -42,7 +45,7 @@ public class PairGenerator {
             reverse = true;
         }
         else  {
-            System.out.println("[ " + wordLoc + ", " + nextWordLoc + " ]");
+            //System.out.println("[ " + wordLoc + ", " + nextWordLoc + " ]");
             word1 = sentence.get(nextWordLoc);
             word2 = sentence.get(wordLoc);
             reverse = false;

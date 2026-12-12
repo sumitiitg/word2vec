@@ -37,7 +37,8 @@ public class Tokenizer {
             new Delim('\'', WORD_DELIM),
             new Delim('"', WORD_DELIM),
             new Delim( ' ', WORD_DELIM),
-            new Delim('\r', WORD_DELIM)
+            new Delim('\r', WORD_DELIM),
+            new Delim(';', SENTENCE_DELIM)
     };
 
     public Tokenizer()
