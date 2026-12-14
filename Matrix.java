@@ -138,6 +138,13 @@ public class Matrix {
         }
     }
 
+    public Matrix oneHotPick(Matrix other) throws MatrixOpException
+    {
+        if (data.length > 0 || data[0].length != other.getData().length)
+            throw new MatrixOpException();
+        return null;
+    }
+
     public void setData(double[][] d)
     {
         this.data = d;
