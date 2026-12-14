@@ -120,6 +120,11 @@ public class Tokenizer {
     {
         return wordsArr.size();
     }
+
+    public int getNumSentences()
+    {
+        return sentences.size();
+    }
     public static void main(String args[])
     {
         Tokenizer t = new Tokenizer();
