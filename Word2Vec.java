@@ -74,15 +74,15 @@ public class Word2Vec {
     {
         int wordIdx = -1;
         //float[][] h = matMult(x, w_in);
-        //if (h == null)
+        if (h == null)
             h = x.multiply(w_in);
-        //else
-            //x.multiply(w_in, h);
+        else
+            x.multiply(w_in, h);
 
-        //if (z == null)
+        if (z == null)
             z = h.multiply(w_out);
-        //else
-          //  h.multiply(w_out, z);
+        else
+            h.multiply(w_out, z);
 
         double[] probs = new double[y.length];
         double sumProbs = 0;
@@ -108,7 +108,7 @@ public class Word2Vec {
         double loss = -Math.log(probs[wordIdx]);
 
         /* Next we take the derivatives of the loss w.r.t each z */
-        //if (dldz == null)
+        if (dldz == null)
             dldz = new Matrix(new double[1][y.length]);
 
         for (int i = 0 ; i < y.length; i++)
@@ -119,7 +119,7 @@ public class Word2Vec {
                 dldz.set(0, i, probs[i]);
         }
 
-        //if (dldw_out == null)
+        if (dldw_out == null)
             dldw_out = new Matrix(new double[EMBED_DIM][y.length] );
 
         // Since z is itself a function of the w_out matrix, we need the derivative matrix wrt w_out
@@ -151,7 +151,7 @@ public class Word2Vec {
         // their derivative will be 0.
         // for instance dz[0][0]/dh[0,0] = w_out[0][0] and so on
 
-       // if (dldh == null)
+        if (dldh == null)
             dldh = new Matrix (new double[1][EMBED_DIM]);
 
         for (int i = 0 ; i < EMBED_DIM ; i++)
@@ -171,45 +171,47 @@ public class Word2Vec {
         // For the others, there is no contribution of w_in to
         // h and therefore no contribution to loss
 
-       // if (dldw_in == null)
-            dldw_in = new Matrix(new double[y.length][EMBED_DIM]);
+       if (dldw_in == null)
+           dldw_in = new Matrix(new double[y.length][EMBED_DIM]);
 
         for (int i = 0 ; i < y.length ; i++) {
             for (int j = 0; j < EMBED_DIM; j++) {
-                if (x.get(0, 1) == 1)
+                if (x.get(0, i) == 1)
                     dldw_in.set(i, j, dldh.get(0, j));
+                else
+                    dldw_in.set(i, j, 0);
             }
         }
 
-       //if (dldw_outScaled == null)
+       if (dldw_outScaled == null)
             dldw_outScaled = dldw_out.scale(LR);
-        //else
-          //  dldw_out.scale(LR, dldw_outScaled);
+        else
+            dldw_out.scale(LR, dldw_outScaled);
 
-        //if (dldw_outScaledNeg == null)
+        if (dldw_outScaledNeg == null)
             dldw_outScaledNeg = dldw_outScaled.scale(-1);
-        //else
-          //  dldw_outScaled.scale(-1, dldw_outScaledNeg);
+        else
+            dldw_outScaled.scale(-1, dldw_outScaledNeg);
 
-        //if (w_out_tmp == null )
+        if (w_out_tmp == null )
             w_out_tmp = w_out.add(dldw_outScaledNeg);
-        //else
-          //  w_out.add(dldw_outScaledNeg, w_out_tmp);
+        else
+            w_out.add(dldw_outScaledNeg, w_out_tmp);
 
-       // if (dldw_inScaled == null)
+        if (dldw_inScaled == null)
             dldw_inScaled = dldw_in.scale(LR);
-        //else
-          //  dldw_in.scale(LR, dldw_inScaled);
+        else
+            dldw_in.scale(LR, dldw_inScaled);
 
-        //if (dldw_inScaledNeg == null)
+        if (dldw_inScaledNeg == null)
             dldw_inScaledNeg = dldw_inScaled.scale(-1);
-        //else
-          //  dldw_inScaled.scale(-1, dldw_inScaledNeg);
+        else
+            dldw_inScaled.scale(-1, dldw_inScaledNeg);
 
-        //if (w_in_tmp == null )
+        if (w_in_tmp == null )
             w_in_tmp = w_in.add(dldw_inScaledNeg);
-        //else
-          //  w_in.add(dldw_inScaledNeg, w_in_tmp);
+        else
+            w_in.add(dldw_inScaledNeg, w_in_tmp);
 
         w_out.copySelf(w_out_tmp);
         //matCopy(w_out, w_out_tmp);
@@ -222,7 +224,7 @@ public class Word2Vec {
     public void learn() throws MatrixOpException
     {
         Tokenizer t = new Tokenizer();
-        t.tokenize("C:\\Users\\sumit\\Downloads\\pg408.txt");
+        t.tokenize("/home/monu/Downloads/pg408.txt");
         PairGenerator pg = new PairGenerator(t, CONTEXT_SIZE);
         int vocabLen = t.getVocabLength();
         double[][] w_in_arr = new double[vocabLen][EMBED_DIM];
